@@ -1,0 +1,218 @@
+{
+  "name": "Sheet-to-email",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "920e09e0-a8e1-4658-87a5-7dcc2a46d16e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DhHeOyqmwE731uCZKSTVUxIY2U_oy_0de7zw9OVnKF8",
+          "mode": "list",
+          "cachedResultName": "student_data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DhHeOyqmwE731uCZKSTVUxIY2U_oy_0de7zw9OVnKF8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 262425164,
+          "mode": "list",
+          "cachedResultName": "student_enrollment_raw",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DhHeOyqmwE731uCZKSTVUxIY2U_oy_0de7zw9OVnKF8/edit#gid=262425164"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "31f49b48-d4c5-442b-86fd-009eb72c21af",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OD7RBtDs4mYGisWU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5a3fc20c-5599-4755-a535-35c3bff4f58b",
+              "name": "subject",
+              "value": "Data Summary from Google Sheet",
+              "type": "string"
+            },
+            {
+              "id": "a57f113e-0c57-4c62-9a1d-a2781f2f65bc",
+              "name": "=body",
+              "value": "=Hi,  Here is the latest data from the sheet:  \nName: {{ $json.Name }} \nCourse: {{ $json.Course }} \nCity: {{ $json.City }} \n\nRegards, \nYour Automation Bot",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f9f7af5f-9d22-4234-84b5-6eb04721f518",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "56182250-b6fd-4d15-953c-c7c567c6eb0c",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "sendTo": "saravananoff@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        0
+      ],
+      "id": "f7993507-a034-4910-a926-6786183f7428",
+      "name": "Send a message",
+      "webhookId": "e8115f80-1967-42b6-adfb-ea11013444d4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qZPI4yVFf7i2rhlj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8067ffc8-8641-4d23-a9fd-672a34310f10",
+              "leftValue": "={{ $json.Name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1d3144fa-0c06-45de-9ffc-e5963e3b8772",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "63e1e912-1cab-40c1-a876-38c0b5293c6f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c51bab40f3079f368e03ba0ff0f921ae887b34b1b02105fb929f4b1779438039"
+  },
+  "nodeGroups": [],
+  "id": "dBJXx0EFgtCc4R31",
+  "tags": []
+}

@@ -1,0 +1,212 @@
+{
+  "name": "Slack-Receipe",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "watchWorkspace": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "883d8148-426b-4b9d-9fb4-75e5835753fd",
+      "name": "Slack Trigger",
+      "webhookId": "814be693-fe32-4c98-a99b-c50935e8d288",
+      "credentials": {
+        "slackApi": {
+          "id": "zaGzfDTKlBEjCrcb",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5ff34cc9-7d93-4614-8c01-234d113161b5",
+              "name": "=recipe",
+              "value": "={{ $json.blocks[0].elements[0].elements[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "93de980b-878e-40c8-bf75-3e3239112baa",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You are a helpful culinary chef assistant in a Slack channel.List all the products and ingredients needed to make {{ $json.recipe }}.\nReturn a clear bulleted list with approximate quantities.\nKeep it short and practical. If the recipe name is unclear, ask the user to rephrase it."
+            },
+            {
+              "content": "={{ $json.recipe }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "d022f7ca-9992-4eff-81f1-e7d75a45b055",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "0guJnupAA7C58t9U",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Slack Trigger').item.json.channel }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.output[0].content[0].text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "9ba5ec54-2b3f-41b9-a31a-b5f2750db00e",
+      "name": "Send a message",
+      "webhookId": "00d4376a-c016-4280-8f98-936717c9fca4",
+      "credentials": {
+        "slackApi": {
+          "id": "zaGzfDTKlBEjCrcb",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9408ecb7-3006-44a4-9ce9-dae7da00b03e",
+              "leftValue": "={{ $json.bot_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3bc1b58c-6966-4f9c-ac5a-c852887b1c93",
+      "name": "Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d2fd0757-1ef9-43b1-aa3c-bcfc277610d8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c51bab40f3079f368e03ba0ff0f921ae887b34b1b02105fb929f4b1779438039"
+  },
+  "nodeGroups": [],
+  "id": "wVaRzIQsKtX63EvB",
+  "tags": []
+}
